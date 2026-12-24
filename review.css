@@ -4,7 +4,7 @@ button,select,input,nav a,footer a,.source,.entry,.underline,.index a,.paths a,.
 footer a,.paths a,.underline,.index a,figcaption a,.cite,.attribution a,.credit,article label>a,.eyebrow[href],.portrait>a{display:inline-flex;align-items:center;justify-content:center}
 .cite{vertical-align:middle;font-size:.94rem}.source{display:block;padding:11px 0}.more{margin:24px 0}
 nav #dismiss{display:none}
-.cards img[src$="forests.webp"],.mini img[src$="forests.webp"]{object-fit:cover;object-position:50% 18%}
+.cards img[src$="maathai-1176.webp"],.mini img[src$="maathai-1176.webp"]{object-fit:cover;object-position:50% 36%}
 .cover:before{background:linear-gradient(90deg,#061b23f7,#061b23cf 35%,#061b23a8 49%,transparent 74%),linear-gradient(0deg,#06181df2,transparent 27%)}
 .credit,.context{background:#092e31ed;color:#fff;padding:10px 14px}.credit{font-size:.85rem}.context:before{display:none}
 .feature:before{background:linear-gradient(60deg,#061c21fa,#061c21cc 60%,#061c2144)}

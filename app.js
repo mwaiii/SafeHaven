@@ -105,7 +105,7 @@ function home(){
       <span class="sr" role="status"></span>
     </section>
     <section class="leadership">
-      <div class="portrait"><a href="${routePath('wangari-maathai')}"><img loading="lazy" ${responsive('photos/forests.webp','256px')} src="photos/forests.webp" width="256" height="352" alt="Wangari Maathai"></a><a href="${routePath('credits/forests')}">Nairobi, 2006 · Fredrick Onyango</a></div>
+      <div class="portrait"><a href="${routePath('wangari-maathai')}"><img loading="lazy" ${responsive('photos/maathai-1176.webp','256px')} src="photos/maathai-1176.webp" width="1176" height="1268" alt="Wangari Maathai"></a><a href="${routePath('credits/forests')}">Martin Rowe / Oregon State University · CC BY-SA 2.0</a></div>
       <div><a href="${routePath('women')}" class="eyebrow">Women Leading</a><h2><a href="${routePath('wangari-maathai')}">Wangari Maathai</a></h2><p>A tree could grow in a neighbour’s garden. Its survival could determine whether the woman who grew it got paid. Wangari Maathai explained why in 2004.</p><a class="underline" href="${routePath('wangari-maathai')}">Read her profile</a></div>
       <div class="also"><label>More voices</label>${['flower-ezekiel-msuya','michelle-koyaro-matengo'].map(id=>{const s=findItem(id);return link(id,'<strong>'+s[1]+'</strong><span>'+s[2]+'</span>')}).join('')}${link('women','Meet all '+profiles.length+' women','underline')}</div>
     </section>
