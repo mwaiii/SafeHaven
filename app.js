@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog')
+dialog.querySelector('.close').onclick=()=>dialog.close()
 const icons=[
 'M12 22V10M12 14C12 7 8 4 2 4Q2 14 12 14M12 11Q12 2 22 2Q22 11 12 11M7 18H17L16 22H8Z',
 'M15 8a3 3 0 1 1-6 0a3 3 0 1 1 6 0M6 21v-2a6 6 0 0 1 12 0v2ZM6 7a3 3 0 0 0 0 6M18 7a3 3 0 0 1 0 6M5 15Q1 15 1 20H3M19 15Q23 15 23 20H21',
@@ -230,8 +231,9 @@ function paginate(parent,limit=6){
 }
 function archive(id,v){
 let [title,desc,list]={stories:['Stories','Women, land and climate across East Africa. Browse all '+stories.length+' stories or narrow the collection below.',stories],topic:[topics[v],'A collection from our editorial pillars.',stories.filter(s=>s[6].includes(+v))],saved:['Saved stories','Your reading list on this device.',library.filter(s=>saved.includes(s[0]))],solutions:['Local solutions','What communities are trying, and what to ask about the results.',stories.filter(s=>s[6].includes(4))]}[id]
-main.innerHTML=intro(title,desc)+(id==='stories'?'<div class="filters">'+[places,[...new Set(stories.map(s=>s[4]))],topics].map((a,i)=>'<select aria-label="'+['Place','Format','Topic'][i]+'"><option value="">All '+['places','formats','topics'][i]+'</option>'+a.map(t=>'<option>'+t+'</option>').join('')+'</select>').join('')+'<button onclick="archive(\'stories\')">Reset</button></div>':'')+'<section id="listing" aria-live="polite"></section>'
+main.innerHTML=intro(title,desc)+(id==='stories'?'<div class="filters">'+[places,[...new Set(stories.map(s=>s[4]))],topics].map((a,i)=>'<select aria-label="'+['Place','Format','Topic'][i]+'"><option value="">All '+['places','formats','topics'][i]+'</option>'+a.map(t=>'<option>'+t+'</option>').join('')+'</select>').join('')+'<button id="clearStories">Reset</button></div>':'')+'<section id="listing" aria-live="polite"></section>'
 function filter(){let [p,f,t]=Array.from(main.querySelectorAll('select'),a=>a.value);let matches=list.filter(s=>(!p||inRegion(s,p))&&(!f||s[4]===f)&&(!t||s[6].includes(topics.indexOf(t))));$('#listing').innerHTML=matches.length?(id==='saved'?matches.map(mini).join(''):cards(matches)):'<p>'+(id==='saved'?'Open a story and choose Save story to keep it here.':'No stories match these filters.')+'</p>'+link('stories','Browse all stories','underline');let grid=$('#listing .cards');if(grid)paginate(grid)}
+if($('#clearStories'))$('#clearStories').onclick=()=>archive('stories')
 main.querySelectorAll('select').forEach(el=>el.onchange=filter);filter()}
 let disposeAtlas=()=>{}, globeLoad
 const sites=[
@@ -256,6 +258,10 @@ function explore(v){
  const pins=sites.map(p=>project(p.lat,p.lng))
  const offsets=[[-1,-1],[1,-1],[1,0],[1,1],[-1,1]]
  const dots=sites.map(()=>{const el=document.createElement('span');el.className='stillPin';el.setAttribute('aria-hidden','true');ground.append(el);return el})
+ const leaders=sites.map(()=>{
+   const line=document.createElement('span')
+   line.className='leader';line.setAttribute('aria-hidden','true');ground.append(line);return line
+ })
  const tags=sites.map((p,j)=>{
    const b=document.createElement('button')
    b.type='button';b.className='mapTag';b.tabIndex=-1
@@ -275,6 +281,11 @@ function explore(v){
      const {x,y}=xy(sites[j],j)
      el.hidden=x<0||x>w||y<0||y>w
      pos(el,x,y)
+     const line=leaders[j],dx=offsets[j][0]*(innerWidth<=450?18:26),dy=offsets[j][1]*38
+     line.hidden=el.hidden
+     pos(line,x,y)
+     line.style.width=Math.hypot(dx,dy)+'px'
+     line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'
      pos(dots[j],x,y);dots[j].hidden=!!live||el.hidden
      el.classList.toggle('chosen',chosen===j+6)
    })
@@ -375,7 +386,12 @@ function explore(v){
  }
  const change=()=>motion.matches?stop():start()
  motion.addEventListener('change',change)
- start()
+ if(/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||'')&&!motion.matches&&!navigator.connection?.saveData){
+  const enable=document.createElement('button')
+  enable.className='underline';enable.textContent='Load interactive 3D globe'
+  enable.onclick=()=>{enable.remove();start()}
+  $('.locator').append(enable)
+ }else start()
  disposeAtlas=()=>{dead=true;labelsObserver.disconnect();motion.removeEventListener('change',change);stop();disposeAtlas=()=>{}}
 }
 const formspreeId='moewpppj'
@@ -401,6 +417,7 @@ const pages={
 about:intro('Our story','Safe Haven is an independent climate publication rooted in East Africa.')+'<p>We started with a question. When the weather changes, whose working day changes with it?</p><p>We follow that question from water points in Turkana to farms in Uganda. Women’s experiences and expertise guide what we cover, from the science of drought to the decisions that shape a harvest.</p>'+photoFigure('mangroves')+'<p>Our first collection draws on published reporting and research. We want to grow into a home for interviews, films and original reporting from across Africa.</p><h2>Meet the founder</h2><figure class="documentary"><img src="photos/laveria-mwai.webp" alt="Laveria Wanja Mwai seated on a swing" loading="lazy"><figcaption>Laveria Wanja Mwai · Founder, Safe Haven</figcaption></figure><p>Laveria Wanja Mwai founded and manages Safe Haven. In 2025, Spore Initiative listed her as a co-facilitator of a workshop on reproductive health justice and accessibility for adolescent girls and young women. <a href="https://spore-initiative.org/en/processes/facilitation/women-health-justice" target="_blank" rel="noopener">Read the workshop listing</a>.</p><h2>Our mission</h2><p>To make the connections between climate change and women’s lives across East Africa clear through accessible, evidence-based stories and practical learning.</p><h2>Our vision</h2><p>An East Africa where women’s experiences, knowledge and leadership are central to public understanding of climate change and the decisions that shape responses to it.</p><h2>Why Safe Haven began</h2><p>Safe Haven grew from an interest in how women’s access to resources, health and decision-making shapes their lives. The publication brings that concern to climate change, exploring how women experience its effects and lead responses in their communities.</p><h2>Funding</h2><p>Safe Haven is currently funded by its founder, Laveria Wanja Mwai. We will disclose future grants, sponsorships and partnerships that could influence our work.</p><h2>How we report</h2><p>These stories and profiles draw on published sources. Safe Haven conducted no original interviews for this collection.</p>'+link('contact','Contact & corrections','underline')+link('standards','Read our editorial standards','underline'),
 contact:intro('Contact & corrections','Ask a question, suggest a story or tell us about an error.')+`
 <form id="contactForm" method="post">
+<label hidden class="trap">Leave blank<input name="_gotcha" tabindex="-1" autocomplete="off"></label>
 <label>Your name (optional)<input name="name" autocomplete="name" maxlength="100"></label>
 <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>What is this about?<select name="topic"><option>General enquiry</option><option>Correction</option><option>Story suggestion</option><option>Partnership</option></select></label>

@@ -67,3 +67,6 @@ header{flex-wrap:wrap}
 #contactForm label{display:block;margin:0 0 1.3rem;font:600 1rem/1.5 Arial;color:#12383b;letter-spacing:normal;text-transform:none}
 #contactForm :is(input,select,textarea){display:block;box-sizing:border-box;width:100%;margin:.45rem 0 0;background:#fffdf7;border:1px solid #52746d;color:#12383b;padding:12px;font:1rem/1.5 Arial;resize:vertical}
 #contactForm p{font:1rem/1.5 Arial}#contactForm button:disabled{background:#495f5c;cursor:default}#contactForm [role=status]{font-weight:bold}
+
+#contactForm .trap{display:none}
+.leader{position:absolute;pointer-events:none;z-index:1;transform-origin:left center;height:2px;background:#ffda8a;box-shadow:0 0 2px #092e31}

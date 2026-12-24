@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://mwaiii.github.io/SafeHaven/sitemap.xml
