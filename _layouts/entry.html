@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://formspree.io data: blob:; object-src 'none'; base-uri 'self'; form-action https://formspree.io"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1">{% assign slug = page.url | remove: '/' %}
+{% assign photo = page.photo %}{% assign base = "https://mwaiii.github.io/SafeHaven" %}
+<title>{{ page.title | escape }} | Safe Haven</title>
+<meta name="description" content="{{ page.summary | escape }}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ page.summary | escape }}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Safe Haven">
+<meta property="og:url" content="{{ base }}{{ page.url | escape }}">
+<link rel="canonical" href="{{ base }}{{ page.url | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{{ base }}{{ photo.file | default: '/logo.png' | escape }}">
+<meta property="og:image:alt" content="{{ photo.alt | default: 'Safe Haven' | escape }}">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cover.css"><link rel="stylesheet" href="review.css">
+<script defer src="data.js"></script><script defer src="catalog.js"></script><script defer src="app.js"></script>
+</head><body data-route="{{ slug | escape }}" data-entry>
+<a class="skip" href="#main">Skip to content</a><header><a href="./">Safe Haven</a></header>
+<main class="inner" id="main" tabindex="-1">
+{% if page.published == true %}
+<article><label>{{ page.region | escape }} {{ page.category | default: page.audience | default: "Lesson" | escape }}</label>
+<h1>{{ page.title | escape }}</h1><p class="lead">{{ page.summary | escape }}</p>
+<div class="dates">Published <time datetime="{{ page.issued | date: '%Y-%m-%d' }}">{{ page.issued | date: '%d %B %Y' }}</time><br>Evidence · {{ page.period | escape }}</div>
+<div class="by">{{ content | strip_html | number_of_words | plus: 189 | divided_by: 190 }} min read
+<button hidden id="save"></button><button hidden id="share">Copy link</button></div>
+{% if photo.file %}<figure class="documentary"><img src=".{{ photo.file | escape }}" alt="{{ photo.alt | escape }}">
+<figcaption>{{ photo.caption | escape }} <span>{{ photo.credit | escape }} ·
+{% assign src = photo.source | slice: 0,8 %}{% if src == 'https://' %}<a href="{{ photo.source | escape }}">Original photograph</a> · {% endif %}
+{% assign terms = photo.terms | slice: 0,8 %}{% if terms == 'https://' %}<a href="{{ photo.terms | escape }}">{{ photo.license | escape }}</a>{% else %}{{ photo.license | escape }}{% endif %}</span></figcaption></figure>{% endif %}
+<div class="body">
+{% if page.duration %}<p><b>Time</b> {{ page.duration | escape }}<br><b>Cost</b> {{ page.cost | escape }}<br><b>You need</b> {{ page.materials | escape }}</p>{% endif %}
+{{ content }}
+<h2>Sources</h2>
+{% for ref in page.references %}{% assign protocol = ref.url | slice: 0,8 %}
+{% if protocol == 'https://' %}<a class="source" href="{{ ref.url | escape }}">[{{ forloop.index }}] {{ ref.label | escape }}</a>{% else %}<p>[{{ forloop.index }}] {{ ref.label | escape }}</p>{% endif %}
+{% endfor %}
+</div></article>
+{% endif %}
+</main><footer></footer><dialog><button class="close" aria-label="Close search">×</button><h2>Search Safe Haven</h2><input type="search" placeholder="Try water, Uganda or forests" aria-label="Search stories"><div id="results" aria-live="polite"></div></dialog></body></html>
