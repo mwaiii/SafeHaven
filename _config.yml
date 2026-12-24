@@ -1,0 +1,35 @@
+timezone: Africa/Nairobi
+collections:
+  reports:
+    output: true
+    permalink: /story-:name/
+  leaders:
+    output: true
+    permalink: /profile-:name/
+  activities:
+    output: true
+    permalink: /activity-:name/
+  lessons:
+    output: true
+    permalink: /learn-:name/
+defaults:
+- scope:
+    path: ''
+    type: reports
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: leaders
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: activities
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: lessons
+  values:
+    layout: entry

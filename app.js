@@ -9,8 +9,34 @@ const icons=[
 'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2ZM8 15Q8 18 11 19',
 'M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16L22 22','M2 5H22M2 12H22M2 19H22','M5 3H19V22L12 17L5 22Z']
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>'
-const library=[...stories,...profiles],findItem=id=>library.find(s=>s[0]===id)
-const responsive=(f,size)=>' srcset="'+renditions[f]+'" sizes="'+size+'"'
+// Entries generated from the editorial collections. Only rendered text reaches card markup.
+const editorial=window.publication||{home:{},entries:[]}
+const cleanText=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const additions=[],extraGuides=[],newPoints=[]
+const entryHTML=document.body.hasAttribute('data-entry')?main.innerHTML:''
+for(const e of editorial.entries.slice().sort((a,b)=>String(b.issued).localeCompare(String(a.issued)))){
+ const id=e.slug
+ if(!/^(story|profile|learn|activity)-[a-z0-9_-]+$/i.test(id)||Object.hasOwn(meta,id))continue
+ const profile=e.kind==='leaders',report=e.kind==='reports'
+ const photo=e.photo?.file, file=/^\/uploads\/[\w ./()-]+\.(webp|jpe?g|png|avif)$/i.test(photo)&&!photo.includes('..')?'.'+photo:''
+ const title=cleanText(e.title),category=cleanText(e.category||e.audience||'Lesson')
+ const row=[id,title,cleanText(e.summary),cleanText(e.region),category,file,[topics.indexOf(e.topic)],[]]
+ meta[id]={subtitle:profile?title:'',theme:cleanText(e.theme),lens:category,related:[],entry:e}
+ if(file){
+  const url=v=>/^https:\/\//.test(v)?cleanText(v):'#'
+  const a=e.photo
+  images[id]={file,author:cleanText(a.credit),caption:cleanText(a.caption),source:url(a.source),terms:url(a.terms),title:'Original photograph',license:cleanText(a.license),alt:cleanText(a.alt)}
+ }
+ if(profile||report)additions.push(row)
+ else extraGuides.push(row)
+ const place=e.location
+ if(report&&place?.label&&Number.isFinite(place.lat)&&Math.abs(place.lat)<=90&&Number.isFinite(place.lng)&&Math.abs(place.lng)<=180)
+  newPoints.push({name:cleanText(place.label),lat:place.lat,lng:place.lng,region:row[3],slug:id})
+}
+stories.unshift(...additions.filter(s=>meta[s[0]].entry.kind==='reports'))
+profiles.unshift(...additions.filter(s=>meta[s[0]].entry.kind==='leaders'))
+const library=[...stories,...profiles,...extraGuides],findItem=id=>library.find(s=>s[0]===id)
+const responsive=(f,size)=>!renditions[f]?'':' srcset="'+renditions[f]+'" sizes="'+size+'"'
 const offline=location.protocol==='file:'
 const routePath=id=>(id==='home'?'./':id+'/')+(offline?'index.html':'')
 const validRoutes=new Set(["about", "women", "stories", "explore", "contact", "explained", "research", "resources", "standards", "action", "credits", "saved", "solutions", "action/0", "action/1", "action/2", "action/3", "action/4", "action/5", "action/6", "action/7", "action/8", "lesson/0", "lesson/1", "lesson/2", "lesson/3", "lesson/4", "lesson/5", "topic/0", "topic/1", "topic/2", "topic/3", "topic/4", "explore/0", "explore/1", "explore/2", "explore/3", "explore/4", "explore/5", "explore/6", "explore/7", "explore/8", "explore/9", "explore/10", "credits/turkana", "credits/forests", "credits/land", "credits/drought", "credits/data", "credits/seaweed", "credits/mangroves", "credits/terraces", "credits/coffee", "credits/solar", "credits/burao", "credits/ice"])
@@ -19,7 +45,8 @@ if(!offline&&location.pathname.endsWith('/index.html')){
  clean.pathname=clean.pathname.slice(0,-10)
  history.replaceState(history.state,'',clean)
 }
-const img=p=>p?'<img loading="lazy" alt=""'+responsive(p+'.webp','(max-width:740px) 92vw, 32vw')+' src="'+p+'.webp">':'', link=(id,t,c='')=>'<a class="'+c+'" href="'+routePath(id)+'">'+t+'</a>'
+const imgFile=p=>p.startsWith('./uploads/')?p:p+'.webp'
+const img=p=>p?'<img loading="lazy" alt=""'+responsive(imgFile(p),'(max-width:740px) 92vw, 32vw')+' src="'+imgFile(p)+'">':'', link=(id,t,c='')=>'<a class="'+c+'" href="'+routePath(id)+'">'+t+'</a>'
 const logo=link('home','<img src="logo.png" alt=""><span>SAFE HAVEN<small>Climate. People. Perspectives.</small></span>','brand')
 const menus={Discover:[['explore','Explore Africa','photos/mangroves'],['stories','Stories','photos/turkana']],Learn:[['explained','Learn the basics','photos/drought'],['action','What you can do','photos/coffee'],['research','Research & Data','photos/seaweed'],['resources','Resources','photos/terraces']],'Take Action':[['action','What you can do','photos/coffee'],['solutions','Local solutions','photos/seaweed']],About:[['about','Our story','photos/mangroves'],['standards','Editorial standards','photos/solar'],['contact','Contact & corrections','photos/ice']]}
 $('header').innerHTML=logo+'<nav id="navigation" aria-label="Main"><button id="dismiss" aria-label="Close menu">Close ×</button>'+link('home','Home')+link('women','Women Leading','womenNav')+Object.entries(menus).map(([k,v])=>'<div><button aria-expanded="false">'+k+' <i></i></button><aside>'+v.map(([u,t,p])=>link(u,img(p)+t)).join('')+'</aside></div>').join('')+'</nav><div class="tools"><button aria-label="Search" id="find">'+icon(6)+'</button>'+link('saved',icon(8)+'<span>Saved</span>','saved')+'<button id="hamb" aria-controls="navigation" aria-label="Menu" aria-expanded="false">'+icon(7)+'</button></div>'
@@ -81,12 +108,24 @@ const features=[
   {image:'photos/seaweed',place:'Zanzibar, Tanzania',title:'When the shallows<br> get too warm<br> for seaweed',deck:'Cooler water lies offshore. Getting there presents new risks for women who farm the coast.',fact:'25 women', detail:'Growers from two villages volunteered to try farming in deeper water.',source:'Sea PoWer · 2019',to:'seaweed'},
   {image:'photos/solar',place:'Tanzania',title:'What kerosene<br> savings bought<br> Elizabeth',deck:'Switching to solar lighting helped Elizabeth Mukwimba pay for a new roof.',fact:'2015', detail:'An archive account of one household’s experience with off-grid power.',source:'Source · DFID',to:'solar'}
 ]
+const firstStory=stories.find(s=>s[0]===editorial.home.lead&&s[5])||stories.find(s=>meta[s[0]].entry?.featured&&s[5])
+if(firstStory){
+ const idx=featured.indexOf(firstStory)
+ if(idx>=0){
+  features.unshift(...features.splice(idx,1))
+  featured.unshift(...featured.splice(idx,1))
+ }else{
+  featured.pop();features.pop()
+  featured.unshift(firstStory)
+  features.unshift({image:firstStory[5],place:firstStory[3],title:firstStory[1],deck:firstStory[2]})
+ }
+}
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let disposeHero=()=>{}, pausedByReader=false, lastSlide=0
 function home(){
   const featureHTML=features.map((f,i)=>`
     <div class="scene" aria-hidden="true">
-      <img alt="${images[featured[i][0]].alt}" ${responsive(f.image+'.webp','100vw')} fetchpriority="${i===lastSlide?'high':'auto'}" src="${f.image}.webp">
+      <img alt="${images[featured[i][0]].alt}" ${responsive(imgFile(f.image),'100vw')} fetchpriority="${i===lastSlide?'high':'auto'}" src="${imgFile(f.image)}">
     </div>`).join('')
   const copy=features.map((f,i)=>`
     <div class="story-copy" role="group" aria-roledescription="slide" aria-label="${i+1} of 3" inert>
@@ -94,7 +133,7 @@ function home(){
       <h2>${f.title}</h2>
       <p>${f.deck}</p>
       ${link(featured[i][0],'Read the full story','pill')}
-      ${link(f.to,'<strong>'+f.fact+'</strong>'+f.detail+'<small>'+f.source+'</small>','context')}
+      ${!f.to?'':link(f.to,'<strong>'+f.fact+'</strong>'+f.detail+'<small>'+f.source+'</small>','context')}
     </div>`).join('')
   main.innerHTML=`
     <h1 class="sr">Safe Haven · Climate stories of East Africa</h1><section class="cover" aria-label="Featured stories" aria-roledescription="carousel">
@@ -115,7 +154,7 @@ function home(){
     </div>
     <section class="news">
       ${link('drought','<label>Horn of Africa</label><h2>The rains returned. The herds took longer.</h2><span>Read the story</span>','feature')}
-      <div>${section('More stories')+['terraces','coffee','mangroves'].map(id=>mini(findItem(id))).join('')+link('stories','Browse all stories','underline')}</div>
+      <div>${section('More stories')+[...(editorial.home.recent?stories.filter(s=>meta[s[0]].entry&&!featured.includes(s)).map(s=>s[0]):[]),'terraces','coffee','mangroves'].slice(0,3).map(id=>mini(findItem(id))).join('')+link('stories','Browse all stories','underline')}</div>
     </section>
     <a href="${routePath('explore')}" class="atlasInvite"><img loading="lazy" src="east.svg" alt=""><div><label>Story atlas</label><h2>Explore East Africa</h2><p>From the high slopes of the Rwenzori to Zanzibar’s seaweed farms.</p><span class="underline">Find stories by place</span></div></a>`
   main.insertAdjacentHTML('beforeend','<section class="gateway">' +link('explained','<label>Learn</label><h2>How do you read a forecast?</h2><p>Try six short lessons using examples from East Africa.</p>')+link('action','<label>What you can do</label><h2>Choose a first step</h2><p>Start at home, on campus or in your community.</p>')+'</section>')
@@ -141,8 +180,8 @@ function initCover(){
     const old=active
     lastSlide=active=i
     const current=images[featured[i][0]]
-    $('.credit').textContent=['Kataboi, 2011','Uroa, 2010','Tanzania, 2015'][i]+' · '+current.author
-    $('.credit').href=routePath('credits/'+featured[i][0])
+    $('.credit').textContent=({turkana:'Kataboi, 2011',seaweed:'Uroa, 2010',solar:'Tanzania, 2015'}[featured[i][0]]||featured[i][3])+' · '+current.author
+    $('.credit').href=routePath(meta[featured[i][0]].entry?featured[i][0]:'credits/'+featured[i][0])
     clearTimeout(clock)
     slides.forEach((item,j)=>{
       item.inert=j!==i; item.setAttribute("aria-hidden",String(j!==i))
@@ -200,15 +239,21 @@ function photoFigure(id){
 function imageCredits(slug){
   const ids=Object.keys(images)
   if(ids.includes(slug))ids.unshift(...ids.splice(ids.indexOf(slug),1))
-  main.innerHTML=intro('Image credits','Photography and maps from the Safe Haven archive.')+'<p class="rights">The links below give the original files and reuse terms. Images are resized and converted for the web. Covers, thumbnails and social previews may be cropped. Adapted images retain their original licence, including the ShareAlike terms where applicable. The credits apply wherever each image appears.</p><div class="credits-list">'+ids.map(id=>'<div>'+photoFigure(id)+link(id,stories.find(s=>s[0]===id)[1],'underline')+'</div>').join('')+'</div>'
+  main.innerHTML=intro('Image credits','Photography and maps from the Safe Haven archive.')+'<p class="rights">The links below give the original files and reuse terms. Images are resized and converted for the web. Covers, thumbnails and social previews may be cropped. Adapted images retain their original licence, including the ShareAlike terms where applicable. The credits apply wherever each image appears.</p><div class="credits-list">'+ids.map(id=>'<div>'+photoFigure(id)+link(id,findItem(id)[1],'underline')+'</div>').join('')+'</div>'
 }
 function article(s){
 
 const m=meta[s[0]], person=!!m.subtitle
-main.innerHTML=articleHTML(s)+section('Keep reading')+(person?(m.related.length?mini(findItem(m.related[0])):link('women','Explore Women Leading','underline')):cards(stories.filter(x=>x!==s&&x[6].some(t=>s[6].includes(t))).slice(0,3)))
+if(m.entry){
+ const other=library.filter(r=>r!==s&&(m.entry.related?.includes(r[0])||meta[r[0]].entry?.related?.includes(s[0])))
+ main.innerHTML=entryHTML+(other.length?section('Related reading')+other.map(mini).join(''):'')
+ if(!$('#save'))return
+ $('#save').hidden=$('#share').hidden=false
+}else main.innerHTML=articleHTML(s)+section('Keep reading')+(person?(m.related.length?mini(findItem(m.related[0])):link('women','Explore Women Leading','underline')):cards(stories.filter(x=>x!==s&&x[6].some(t=>s[6].includes(t))).slice(0,3)))
 let b=$('#save');b.innerHTML=icon(8)+'<span></span>';function state(){const on=saved.includes(s[0]);b.ariaPressed=String(on);b.setAttribute("aria-label",on?"Remove from saved":"Save story");b.querySelector('span').textContent=on?'Saved':'Save story'}state();b.onclick=()=>{saved=saved.includes(s[0])?saved.filter(x=>x!==s[0]):saved.concat(s[0]);try{localStorage.shSaved=JSON.stringify(saved)}catch{b.title='Changes are only available for this visit'}state();if(!motion.matches)b.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})}
 $('#share').onclick=async e=>{try{const btn=e.currentTarget;await navigator.clipboard.writeText(new URL(routePath(s[0]),document.baseURI).href);btn.textContent='Link copied';setTimeout(()=>btn.textContent='Copy link',2000)}catch{prompt('Copy this link',location.href)}}}
 const places=['Kenya','Uganda','Horn of Africa','Rwanda','Tanzania','Ethiopia','Global']
+for(const s of stories)if(s[3]&&!places.includes(s[3]))places.push(s[3])
 const inRegion=(s,p)=>s[3]===p||s[0]==='drought'&&['Kenya','Ethiopia'].includes(p)||p==='Horn of Africa'&&s[3]==='Ethiopia'
 function paginate(parent,limit=6){
  let items=[...parent.children]
@@ -243,6 +288,11 @@ const sites=[
  ['Zanzibar',-6.15,39.35,'seaweed','Unguja · Tanzania'],
  ['Rwenzori',.4,29.9,'ice','Mountain range · Uganda and DR Congo']
 ].map(([name,lat,lng,slug,region])=>({name,lat,lng,slug,region}))
+for(const point of newPoints){
+ const shared=sites.find(p=>p.name===point.name&&Math.abs(p.lat-point.lat)<.1&&Math.abs(p.lng-point.lng)<.1)
+ if(shared)(shared.more??=[]).push(point.slug)
+ else sites.push(point)
+}
 function explore(v){
  const labels=[...places.slice(0,6),...sites.map(p=>p.name)]
  const picks=(start,end)=>labels.slice(start,end).map((name,j)=>'<button data-place="'+(start+j)+'" aria-pressed="false">'+name+'</button>').join('')
@@ -257,6 +307,7 @@ function explore(v){
  }
  const pins=sites.map(p=>project(p.lat,p.lng))
  const offsets=[[-1,-1],[1,-1],[1,0],[1,1],[-1,1]]
+ while(offsets.length<sites.length)offsets.push([offsets.length%2?1:-1,1])
  const dots=sites.map(()=>{const el=document.createElement('span');el.className='stillPin';el.setAttribute('aria-hidden','true');ground.append(el);return el})
  const leaders=sites.map(()=>{
    const line=document.createElement('span')
@@ -319,7 +370,7 @@ function explore(v){
  function select(i){
   chosen=i;manual=false;align()
   const point=sites[i-6],country=labels[i],all=i===-1
-  const matches=point?[findItem(point.slug)]:stories.filter(s=>all?s[3]!=='Global':inRegion(s,country))
+  const matches=point?[point.slug,...point.more||[]].map(findItem):stories.filter(s=>all?s[3]!=='Global':inRegion(s,country))
   const people=profiles.filter(s=>point?s[0]==='flower-ezekiel-msuya'&&i===9||s[0]==='michelle-koyaro-matengo'&&i===8:!all&&(s[3].includes(country)||i===2&&/Ethiopia|Somalia/.test(s[3])))
   still.alt=all?'Globe centred on East Africa':'East Africa · Selected area, '+country
   main.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.place===i)))
@@ -463,7 +514,7 @@ function evidence(keys){
  return keys.split(' ').map(k=>k.startsWith('R')?src([Number(k.slice(1))-1]):'<a class="source" href="'+learn.references[k][1]+'" target="_blank" rel="noopener">'+learn.references[k][0]+'</a>').join('')
 }
 function relatedActivities(id){
- const links=learn.guides.map((g,i)=>g[4].includes(id)?link('action/'+i,learn.actions[i][1],'source'):'').join('')
+ const links=[...additions,...extraGuides].filter(row=>meta[row[0]].entry.related?.includes(id)).map(mini).join('')+learn.guides.map((g,i)=>g[4].includes(id)?link('action/'+i,learn.actions[i][1],'source'):'').join('')
  return links?section('Related activities')+links:''
 }
 function guideInfo(i){
@@ -484,7 +535,7 @@ function bars(title,values,max,caption){
 function breakdown(){return bars('Who usually collects drinking water?',[['Women and girls aged 15+',63,'%'],['Girls under 15',7,'%'],['Men and boys aged 15+',26,'%'],['Boys under 15',4,'%']],100,'Global share of households that fetch water off premises. WHO and UNICEF, 2023, Figure 20.')}
 function compare(){return bars('One dry kilogram, two prices',[['Cottonii',40,' US cents'],['Spinosum',20,' US cents']],40,'Approximate prices in the Sea PoWer report, 2019. Prices vary over time.')}
 function women(){
- main.innerHTML=intro('Women Leading','Meet organisers, researchers and growers across East Africa. Their profiles sit alongside personal accounts of living with a changing climate.')+'<div class="filters"><select id="country" aria-label="Country"><option value="">All countries</option>'+['Ethiopia','Kenya','Rwanda','Somalia','Sudan','Tanzania','Uganda'].map(p=>'<option>'+p+'</option>').join('')+'</select><select id="theme" aria-label="Theme"><option value="">All themes</option>'+[...new Set(profiles.map(s=>meta[s[0]].theme))].sort().map(t=>'<option>'+t+'</option>').join('')+'</select><input type="search" id="person"  placeholder="Search by name or subject" aria-label="Search profiles"><button id="reset">Reset</button></div><div id="directory" aria-live="polite"></div>'
+ main.innerHTML=intro('Women Leading','Meet organisers, researchers and growers across East Africa. Their profiles sit alongside personal accounts of living with a changing climate.')+'<div class="filters"><select id="country" aria-label="Country"><option value="">All countries</option>'+[...new Set(['Ethiopia','Kenya','Rwanda','Somalia','Sudan','Tanzania','Uganda',...profiles.filter(s=>meta[s[0]].entry).map(s=>s[3])])].sort().map(p=>'<option>'+p+'</option>').join('')+'</select><select id="theme" aria-label="Theme"><option value="">All themes</option>'+[...new Set(profiles.map(s=>meta[s[0]].theme))].sort().map(t=>'<option>'+t+'</option>').join('')+'</select><input type="search" id="person"  placeholder="Search by name or subject" aria-label="Search profiles"><button id="reset">Reset</button></div><div id="directory" aria-live="polite"></div>'
  function filter(){
   const q=$('#person').value.trim().toLowerCase(), country=$('#country').value
   const rows=profiles.filter(s=>s[3].includes(country)&&(!$('#theme').value||meta[s[0]].theme===$('#theme').value)&&[s[1],s[2],s[3],meta[s[0]].lens,...s.slice(8)].join(' ').toLowerCase().includes(q))
@@ -500,7 +551,11 @@ function women(){
 }
 function academy(id,v){
  const nav='<div class="paths">'+[['explained','Lessons'],['action','What you can do'],['research','Research & Data'],['resources','Resources']].map(([k,t])=>link(k,t,k===(id==='lesson'?'explained':id)?'here':'')).join('')+'</div>'
- const list=(rows,type)=>rows.map(([tag,title],i)=>link(type+'/'+i,'<label>'+tag+'</label><h2>'+title+'</h2>'+(type==='action'?guideInfo(i):'<p>'+learn.descriptions[i]+'</p>'),'entry')).join('')
+ const guides=extraGuides.filter(s=>meta[s[0]].entry.kind===(id==='action'?'activities':'lessons'))
+ const list=(rows,type)=>guides.map(s=>{
+  const e=meta[s[0]].entry
+  return link(s[0],'<label>'+s[4]+'</label><h2>'+s[1]+'</h2><p>'+s[2]+'</p>'+(e.duration?'<p>'+[e.duration,e.cost,e.materials].map(cleanText).join(' · ')+'</p>':''),'entry')
+ }).join('')+rows.map(([tag,title],i)=>link(type+'/'+i,'<label>'+tag+'</label><h2>'+title+'</h2>'+(type==='action'?guideInfo(i):'<p>'+learn.descriptions[i]+'</p>'),'entry')).join('')
  const actions=id==='action',n=Number(v),row=(actions?learn.actions:learn.lessons)[n]
  let page
  if(row&&(actions||id==='lesson')){
@@ -516,7 +571,7 @@ function academy(id,v){
   page=intro('Learn about climate change','Start with any question. Each lesson has an example, a small exercise and somewhere to go deeper.')+list(learn.lessons,'lesson')+section('Keep exploring')+link('action','Choose a practical activity','underline')+stories.filter(s=>s[4]==='Explainer').map(mini).join('')
  }
  main.innerHTML='<div class="body guide">'+nav+page+'</div>'
- if($('#group'))$('#group').onclick=e=>{let b=e.target.closest('button');if(!b)return;for(let t of $('#group').children)t.setAttribute('aria-pressed',String(b===t));[...$('#acts').children].forEach((a,i)=>a.hidden=b.textContent!=='All'&&learn.actions[i][0]!==b.textContent)}
+ if($('#group'))$('#group').onclick=e=>{let b=e.target.closest('button');if(!b)return;for(let t of $('#group').children)t.setAttribute('aria-pressed',String(b===t));[...$('#acts').children].forEach((a,i)=>a.hidden=b.textContent!=='All'&&a.querySelector('label').textContent!==b.textContent)}
  if($('#copyTask'))$('#copyTask').onclick=async e=>{const btn=e.currentTarget,t=[...row.slice(1,4),learn.worksheets[n]].join('\n\n')+'\n'+location.href;try{await navigator.clipboard.writeText(t);btn.textContent='Activity copied';setTimeout(()=>btn.textContent='Copy activity',2200)}catch{prompt('Copy this activity',t)}}
 }
 render()

@@ -1,0 +1,410 @@
+media:
+  input: uploads
+  output: /uploads
+content:
+- name: reports
+  label: Stories
+  type: collection
+  path: _reports
+  filename: '{primary}.md'
+  subfolders: false
+  operations:
+    rename: false
+  fields:
+  - name: title
+    label: Headline
+    type: string
+    required: true
+  - name: summary
+    label: Short introduction
+    type: text
+    required: true
+  - name: issued
+    label: Publication date
+    type: date
+    required: true
+  - name: period
+    label: Evidence dates
+    type: string
+    required: true
+  - name: published
+    label: Publish on save
+    type: boolean
+    required: false
+    default: false
+    description: Unchecked hides the page only. This is a public repository. Keep confidential drafts off GitHub.
+  - name: region
+    label: Country or region
+    type: string
+    required: true
+  - name: topic
+    label: Main topic
+    type: select
+    required: true
+    options:
+      values:
+      - Climate & Everyday Life
+      - Gender & Inequality
+      - Women Leading Change
+      - Understanding Climate Change
+      - Taking Action
+  - name: category
+    label: Format
+    type: select
+    required: true
+    options:
+      values:
+      - Feature
+      - Explainer
+      - Report
+      - Interview
+  - name: featured
+    label: Lead the homepage carousel
+    type: boolean
+    required: false
+    default: false
+  - name: location
+    label: Map point (optional, approximate location only)
+    type: object
+    required: false
+    fields:
+    - name: label
+      label: Place
+      type: string
+      required: true
+    - name: lat
+      label: Latitude
+      type: number
+      required: true
+    - name: lng
+      label: Longitude
+      type: number
+      required: true
+  - name: photo
+    label: Licensed photograph
+    type: object
+    required: true
+    fields:
+    - name: file
+      label: Upload a web-ready image
+      type: image
+      required: true
+    - name: alt
+      label: Alternative text
+      type: string
+      required: true
+    - name: caption
+      label: Caption and context
+      type: string
+      required: true
+    - name: credit
+      label: Photographer or agency
+      type: string
+      required: true
+    - name: source
+      label: Original photo URL (https)
+      type: string
+      required: true
+    - name: license
+      label: Licence name
+      type: string
+      required: true
+    - name: terms
+      label: Licence URL (https)
+      type: string
+      required: true
+  - name: body
+    label: Article or guide
+    type: rich-text
+    required: true
+    description: Use section headings. Put numbered citations such as [1] beside the claims they support.
+  - name: references
+    label: Sources in citation order
+    type: object
+    required: true
+    list:
+      min: 1
+    fields:
+    - name: label
+      label: Publisher, title and date
+      type: string
+      required: true
+    - name: url
+      label: HTTPS link
+      type: string
+      required: true
+  - name: related
+    label: Related Safe Haven page paths
+    type: string
+    required: false
+    list: true
+    description: Enter one page path per row without slashes, e.g. turkana or wangari-maathai.
+- name: leaders
+  label: Women Leading
+  type: collection
+  path: _leaders
+  filename: '{primary}.md'
+  subfolders: false
+  operations:
+    rename: false
+  fields:
+  - name: title
+    label: Name
+    type: string
+    required: true
+  - name: summary
+    label: Short introduction
+    type: text
+    required: true
+  - name: issued
+    label: Publication date
+    type: date
+    required: true
+  - name: period
+    label: Evidence dates
+    type: string
+    required: true
+  - name: published
+    label: Publish on save
+    type: boolean
+    required: false
+    default: false
+    description: Unchecked hides the page only. This is a public repository. Keep confidential drafts off GitHub.
+  - name: region
+    label: Country or region
+    type: string
+    required: true
+  - name: topic
+    label: Main topic
+    type: select
+    required: true
+    options:
+      values:
+      - Climate & Everyday Life
+      - Gender & Inequality
+      - Women Leading Change
+      - Understanding Climate Change
+      - Taking Action
+  - name: theme
+    label: Theme
+    type: string
+    required: true
+  - name: category
+    label: Profile type
+    type: select
+    required: true
+    options:
+      values:
+      - Profile
+      - Historical profile
+      - Personal account
+  - name: photo
+    label: Licensed photograph
+    type: object
+    required: false
+    fields:
+    - name: file
+      label: Upload a web-ready image
+      type: image
+      required: true
+    - name: alt
+      label: Alternative text
+      type: string
+      required: true
+    - name: caption
+      label: Caption and context
+      type: string
+      required: true
+    - name: credit
+      label: Photographer or agency
+      type: string
+      required: true
+    - name: source
+      label: Original photo URL (https)
+      type: string
+      required: true
+    - name: license
+      label: Licence name
+      type: string
+      required: true
+    - name: terms
+      label: Licence URL (https)
+      type: string
+      required: true
+  - name: body
+    label: Article or guide
+    type: rich-text
+    required: true
+    description: Use section headings. Put numbered citations such as [1] beside the claims they support.
+  - name: references
+    label: Sources in citation order
+    type: object
+    required: true
+    list:
+      min: 1
+    fields:
+    - name: label
+      label: Publisher, title and date
+      type: string
+      required: true
+    - name: url
+      label: HTTPS link
+      type: string
+      required: true
+  - name: related
+    label: Related Safe Haven page paths
+    type: string
+    required: false
+    list: true
+    description: Enter one page path per row without slashes, e.g. turkana or wangari-maathai.
+- name: activities
+  label: Activities
+  type: collection
+  path: _activities
+  filename: '{primary}.md'
+  subfolders: false
+  operations:
+    rename: false
+  fields:
+  - name: title
+    label: Headline
+    type: string
+    required: true
+  - name: summary
+    label: Short introduction
+    type: text
+    required: true
+  - name: issued
+    label: Publication date
+    type: date
+    required: true
+  - name: period
+    label: Evidence dates
+    type: string
+    required: true
+  - name: published
+    label: Publish on save
+    type: boolean
+    required: false
+    default: false
+    description: Unchecked hides the page only. This is a public repository. Keep confidential drafts off GitHub.
+  - name: audience
+    label: Audience
+    type: select
+    required: true
+    options:
+      values:
+      - Home
+      - Student
+      - Community
+      - Civic action
+  - name: duration
+    label: Time needed
+    type: string
+    required: true
+  - name: cost
+    label: Cost
+    type: string
+    required: true
+  - name: materials
+    label: What you need
+    type: string
+    required: true
+  - name: body
+    label: Article or guide
+    type: rich-text
+    required: true
+    description: Use section headings. Put numbered citations such as [1] beside the claims they support.
+  - name: references
+    label: Sources in citation order
+    type: object
+    required: true
+    list:
+      min: 1
+    fields:
+    - name: label
+      label: Publisher, title and date
+      type: string
+      required: true
+    - name: url
+      label: HTTPS link
+      type: string
+      required: true
+  - name: related
+    label: Related Safe Haven page paths
+    type: string
+    required: false
+    list: true
+    description: Enter one page path per row without slashes, e.g. turkana or wangari-maathai.
+- name: lessons
+  label: Lessons
+  type: collection
+  path: _lessons
+  filename: '{primary}.md'
+  subfolders: false
+  operations:
+    rename: false
+  fields:
+  - name: title
+    label: Headline
+    type: string
+    required: true
+  - name: summary
+    label: Short introduction
+    type: text
+    required: true
+  - name: issued
+    label: Publication date
+    type: date
+    required: true
+  - name: period
+    label: Evidence dates
+    type: string
+    required: true
+  - name: published
+    label: Publish on save
+    type: boolean
+    required: false
+    default: false
+    description: Unchecked hides the page only. This is a public repository. Keep confidential drafts off GitHub.
+  - name: body
+    label: Article or guide
+    type: rich-text
+    required: true
+    description: Use section headings. Put numbered citations such as [1] beside the claims they support.
+  - name: references
+    label: Sources in citation order
+    type: object
+    required: true
+    list:
+      min: 1
+    fields:
+    - name: label
+      label: Publisher, title and date
+      type: string
+      required: true
+    - name: url
+      label: HTTPS link
+      type: string
+      required: true
+  - name: related
+    label: Related Safe Haven page paths
+    type: string
+    required: false
+    list: true
+    description: Enter one page path per row without slashes, e.g. turkana or wangari-maathai.
+- name: homepage
+  label: Homepage
+  type: file
+  path: _data/homepage.json
+  fields:
+  - name: lead
+    label: Featured story path (optional)
+    type: string
+    required: false
+    description: Use a story path such as seaweed. Leave blank to use the newest featured story.
+  - name: recent
+    label: Show latest stories in More stories
+    type: boolean
+    required: false
+    default: true

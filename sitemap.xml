@@ -1,3 +1,5 @@
+---
+---
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://mwaiii.github.io/SafeHaven/</loc></url>
 <url><loc>https://mwaiii.github.io/SafeHaven/about/</loc></url>
@@ -87,4 +89,8 @@
 <url><loc>https://mwaiii.github.io/SafeHaven/vestine/</loc></url>
 <url><loc>https://mwaiii.github.io/SafeHaven/wangari-maathai/</loc></url>
 <url><loc>https://mwaiii.github.io/SafeHaven/women/</loc></url>
+{% assign entries = site.reports | concat: site.leaders | concat: site.lessons | concat: site.activities %}
+{% for item in entries %}{% if item.published == true %}
+<url><loc>https://mwaiii.github.io/SafeHaven{{ item.url | xml_escape }}</loc></url>
+{% endif %}{% endfor %}
 </urlset>
