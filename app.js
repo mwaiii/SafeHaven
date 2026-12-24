@@ -10,8 +10,15 @@ const icons=[
 const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>'
 const library=[...stories,...profiles],findItem=id=>library.find(s=>s[0]===id)
 const responsive=(f,size)=>' srcset="'+renditions[f]+'" sizes="'+size+'"'
-const hub=document.body.dataset.story?'index.html':''
-const img=p=>p?'<img loading="lazy" alt=""'+responsive(p+'.webp','(max-width:740px) 92vw, 32vw')+' src="'+p+'.webp">':'', link=(id,t,c='')=>'<a class="'+c+'" href="'+(findItem(id)?id+'.html':hub+'#'+id)+'">'+t+'</a>'
+const offline=location.protocol==='file:'
+const routePath=id=>(id==='home'?'./':id+'/')+(offline?'index.html':'')
+const validRoutes=new Set(["about", "women", "stories", "explore", "contact", "explained", "research", "resources", "standards", "action", "credits", "saved", "solutions", "action/0", "action/1", "action/2", "action/3", "action/4", "action/5", "action/6", "action/7", "action/8", "lesson/0", "lesson/1", "lesson/2", "lesson/3", "lesson/4", "lesson/5", "topic/0", "topic/1", "topic/2", "topic/3", "topic/4", "explore/0", "explore/1", "explore/2", "explore/3", "explore/4", "explore/5", "explore/6", "explore/7", "explore/8", "explore/9", "explore/10", "credits/turkana", "credits/forests", "credits/land", "credits/drought", "credits/data", "credits/seaweed", "credits/mangroves", "credits/terraces", "credits/coffee", "credits/solar", "credits/burao", "credits/ice"])
+if(!offline&&location.pathname.endsWith('/index.html')){
+ const clean=new URL(location.href)
+ clean.pathname=clean.pathname.slice(0,-10)
+ history.replaceState(history.state,'',clean)
+}
+const img=p=>p?'<img loading="lazy" alt=""'+responsive(p+'.webp','(max-width:740px) 92vw, 32vw')+' src="'+p+'.webp">':'', link=(id,t,c='')=>'<a class="'+c+'" href="'+routePath(id)+'">'+t+'</a>'
 const logo=link('home','<img src="logo.png" alt=""><span>SAFE HAVEN<small>Climate. People. Perspectives.</small></span>','brand')
 const menus={Discover:[['explore','Explore Africa','photos/mangroves'],['stories','Stories','photos/turkana']],Learn:[['explained','Learn the basics','photos/drought'],['action','What you can do','photos/coffee'],['research','Research & Data','photos/seaweed'],['resources','Resources','photos/terraces']],'Take Action':[['action','What you can do','photos/coffee'],['solutions','Local solutions','photos/seaweed']],About:[['about','Our story','photos/mangroves'],['standards','Editorial standards','photos/solar'],['contact','Contact & corrections','photos/ice']]}
 $('header').innerHTML=logo+'<nav id="navigation" aria-label="Main"><button id="dismiss" aria-label="Close menu">Close ×</button>'+link('home','Home')+link('women','Women Leading','womenNav')+Object.entries(menus).map(([k,v])=>'<div><button aria-expanded="false">'+k+' <i></i></button><aside>'+v.map(([u,t,p])=>link(u,img(p)+t)).join('')+'</aside></div>').join('')+'</nav><div class="tools"><button aria-label="Search" id="find">'+icon(6)+'</button>'+link('saved',icon(8)+'<span>Saved</span>','saved')+'<button id="hamb" aria-controls="navigation" aria-label="Menu" aria-expanded="false">'+icon(7)+'</button></div>'
@@ -93,12 +100,12 @@ function home(){
       ${featureHTML}
       <div class="stack">${copy}</div>
       <button class="motionText" id="hold">Pause stories</button>
-      <a class="credit" href="#credits"></a>
+      <a class="credit" href="${routePath('credits')}"></a>
       <span class="sr" role="status"></span>
     </section>
     <section class="leadership">
-      <div class="portrait"><a href="wangari-maathai.html"><img loading="lazy" ${responsive('photos/forests.webp','256px')} src="photos/forests.webp" width="256" height="352" alt="Wangari Maathai"></a><a href="#credits/forests">Nairobi, 2006 · Fredrick Onyango</a></div>
-      <div><a href="#women" class="eyebrow">Women Leading</a><h2><a href="wangari-maathai.html">Wangari Maathai</a></h2><p>A tree could grow in a neighbour’s garden. Its survival could determine whether the woman who grew it got paid. Wangari Maathai explained why in 2004.</p><a class="underline" href="wangari-maathai.html">Read her profile</a></div>
+      <div class="portrait"><a href="${routePath('wangari-maathai')}"><img loading="lazy" ${responsive('photos/forests.webp','256px')} src="photos/forests.webp" width="256" height="352" alt="Wangari Maathai"></a><a href="${routePath('credits/forests')}">Nairobi, 2006 · Fredrick Onyango</a></div>
+      <div><a href="${routePath('women')}" class="eyebrow">Women Leading</a><h2><a href="${routePath('wangari-maathai')}">Wangari Maathai</a></h2><p>A tree could grow in a neighbour’s garden. Its survival could determine whether the woman who grew it got paid. Wangari Maathai explained why in 2004.</p><a class="underline" href="${routePath('wangari-maathai')}">Read her profile</a></div>
       <div class="also"><label>More voices</label>${['flower-ezekiel-msuya','michelle-koyaro-matengo'].map(id=>{const s=findItem(id);return link(id,'<strong>'+s[1]+'</strong><span>'+s[2]+'</span>')}).join('')}${link('women','Meet all '+profiles.length+' women','underline')}</div>
     </section>
     <div role="navigation" class="index" aria-label="Browse by topic">
@@ -109,7 +116,7 @@ function home(){
       ${link('drought','<label>Horn of Africa</label><h2>The rains returned. The herds took longer.</h2><span>Read the story</span>','feature')}
       <div>${section('More stories')+['terraces','coffee','mangroves'].map(id=>mini(findItem(id))).join('')+link('stories','Browse all stories','underline')}</div>
     </section>
-    <a href="#explore" class="atlasInvite"><img loading="lazy" src="east.svg" alt=""><div><label>Story atlas</label><h2>Explore East Africa</h2><p>From the high slopes of the Rwenzori to Zanzibar’s seaweed farms.</p><span class="underline">Find stories by place</span></div></a>`
+    <a href="${routePath('explore')}" class="atlasInvite"><img loading="lazy" src="east.svg" alt=""><div><label>Story atlas</label><h2>Explore East Africa</h2><p>From the high slopes of the Rwenzori to Zanzibar’s seaweed farms.</p><span class="underline">Find stories by place</span></div></a>`
   main.insertAdjacentHTML('beforeend','<section class="gateway">' +link('explained','<label>Learn</label><h2>How do you read a forecast?</h2><p>Try six short lessons using examples from East Africa.</p>')+link('action','<label>What you can do</label><h2>Choose a first step</h2><p>Start at home, on campus or in your community.</p>')+'</section>')
   initCover()
 }
@@ -134,7 +141,7 @@ function initCover(){
     lastSlide=active=i
     const current=images[featured[i][0]]
     $('.credit').textContent=['Kataboi, 2011','Uroa, 2010','Tanzania, 2015'][i]+' · '+current.author
-    $('.credit').href='#credits/'+featured[i][0]
+    $('.credit').href=routePath('credits/'+featured[i][0])
     clearTimeout(clock)
     slides.forEach((item,j)=>{
       item.inert=j!==i; item.setAttribute("aria-hidden",String(j!==i))
@@ -199,7 +206,7 @@ function article(s){
 const m=meta[s[0]], person=!!m.subtitle
 main.innerHTML=articleHTML(s)+section('Keep reading')+(person?(m.related.length?mini(findItem(m.related[0])):link('women','Explore Women Leading','underline')):cards(stories.filter(x=>x!==s&&x[6].some(t=>s[6].includes(t))).slice(0,3)))
 let b=$('#save');b.innerHTML=icon(8)+'<span></span>';function state(){const on=saved.includes(s[0]);b.ariaPressed=String(on);b.setAttribute("aria-label",on?"Remove from saved":"Save story");b.querySelector('span').textContent=on?'Saved':'Save story'}state();b.onclick=()=>{saved=saved.includes(s[0])?saved.filter(x=>x!==s[0]):saved.concat(s[0]);try{localStorage.shSaved=JSON.stringify(saved)}catch{b.title='Changes are only available for this visit'}state();if(!motion.matches)b.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})}
-$('#share').onclick=async e=>{try{const btn=e.currentTarget;await navigator.clipboard.writeText(new URL(s[0]+'.html',location.href).href);btn.textContent='Link copied';setTimeout(()=>btn.textContent='Copy link',2000)}catch{prompt('Copy this link',location.href)}}}
+$('#share').onclick=async e=>{try{const btn=e.currentTarget;await navigator.clipboard.writeText(new URL(routePath(s[0]),document.baseURI).href);btn.textContent='Link copied';setTimeout(()=>btn.textContent='Copy link',2000)}catch{prompt('Copy this link',location.href)}}}
 const places=['Kenya','Uganda','Horn of Africa','Rwanda','Tanzania','Ethiopia','Global']
 const inRegion=(s,p)=>s[3]===p||s[0]==='drought'&&['Kenya','Ethiopia'].includes(p)||p==='Horn of Africa'&&s[3]==='Ethiopia'
 function paginate(parent,limit=6){
@@ -408,13 +415,23 @@ main.innerHTML='<div class="body">'+pages[id]+'</div>';if(id==='contact')initCon
 function render(){
 disposeHero();disposeAtlas();
 
+const page=document.body.dataset.route||'home'
 let raw=location.hash.slice(1)
-if(raw==='main')raw=''
-if(raw==='home'&&document.body.dataset.story) {location.replace('index.html');return}
 if(raw==='pump')raw='turkana'
-if(findItem(raw)){location.replace(raw+'.html');return}
-if(document.body.dataset.story&&raw){location.replace('index.html#'+raw);return}
-let [id,v,...extra]=(raw||document.body.dataset.story||'home').split('/')
+if(raw&&raw!=='main'){
+ if(raw==='home'||findItem(raw)||validRoutes.has(raw)){
+  const target=new URL(routePath(raw),document.baseURI)
+  target.search=location.search
+  location.replace(target.href);return
+ }
+ raw='missing'
+}else raw=page
+if(document.body.dataset.story&&!document.body.dataset.route){
+ const target=new URL(routePath(document.body.dataset.story),document.baseURI)
+ target.search=location.search
+ location.replace(target.href);return
+}
+let [id,v,...extra]=raw.split('/')
 if(extra.length||v!==undefined&&!['credits','explore','topic','lesson','action'].includes(id)||v!==undefined&&!({credits:()=>!!images[v],explore:()=>/^(?:[0-9]|10)$/.test(v),topic:()=>/^[0-4]$/.test(v),lesson:()=>/^[0-5]$/.test(v),action:()=>/^[0-8]$/.test(v)}[id]?.()===true)||id==='lesson'&&!v)id='missing'
 const s=findItem(id)
 closeMenus();document.querySelector('nav>a').toggleAttribute('data-current',!id||id==='home');$('.womenNav').toggleAttribute('data-current',id==='women'||!!meta[id]?.subtitle);main.className='inner'
